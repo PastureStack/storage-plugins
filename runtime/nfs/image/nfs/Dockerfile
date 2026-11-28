@@ -39,7 +39,7 @@ RUN set -eu; \
         package=${requirement%%=*}; \
         if apk info --installed "$package" >/dev/null 2>&1; then set -- "$@" "$requirement"; fi; \
     done; \
-    if [ "$#" -gt 0 ]; then apk upgrade --no-cache "$@"; fi
+    if [ "$#" -gt 0 ]; then apk add --upgrade --no-cache "$@"; fi
 
 COPY --from=runtime-build /out/pasturestack-storage-runtime /usr/bin/
 COPY runtime/nfs/image/nfs/pasturestack-nfs runtime/nfs/image/common/* /usr/bin/
