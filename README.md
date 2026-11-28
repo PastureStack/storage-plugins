@@ -16,7 +16,7 @@ under [`runtime/nfs`](runtime/nfs/README.md), has a separate build boundary, and
 is the only privileged runtime delivered by this repository.
 
 Existing `v0.11.0` image coordinates are not overwritten. The current coordinated
-[NFS, EBS and EFS release is v0.11.1](https://github.com/PastureStack/storage-plugins/releases/tag/v0.11.1),
+[NFS, EBS and EFS release is v0.11.2](https://github.com/PastureStack/storage-plugins/releases/tag/v0.11.2),
 produced from `a1ea8a0b483c9f8755cd23a4040cac06eafbb474`. The exact published
 registry digests passed [runtime readback, contract and security checks](https://github.com/PastureStack/storage-plugins/actions/runs/39964036727)
 and are recorded in the release's `registry-images.jsonl`; a local candidate build
@@ -127,9 +127,9 @@ Build an exact NFS release candidate from the repository root:
 
 ```sh
 docker build \
-  --build-arg IMAGE_VERSION=v0.11.1 \
+  --build-arg IMAGE_VERSION=v0.11.2 \
   --file runtime/nfs/image/nfs/Dockerfile \
-  --tag nfs-storage-driver:v0.11.1 \
+  --tag nfs-storage-driver:v0.11.2 \
   .
 ```
 

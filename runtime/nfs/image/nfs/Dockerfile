@@ -1,6 +1,6 @@
-ARG GO_IMAGE=golang:1.27.3-bookworm@sha256:972b4110ba0f47539a975c31e52c64765e1ff19f2d74469ae4a595c6676e80a5
+ARG GO_IMAGE=golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea
 ARG RUNTIME_IMAGE=alpine:3.23@sha256:1beb0dc0a51de7ff38e3b5274078a2e0b81113ba5c7535e1a03d5913a5edbda3
-ARG IMAGE_VERSION=v0.11.1
+ARG IMAGE_VERSION=v0.11.2
 
 FROM ${GO_IMAGE} AS runtime-build
 ARG IMAGE_VERSION
@@ -21,17 +21,26 @@ LABEL org.opencontainers.image.source="https://github.com/PastureStack/storage-p
       org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.version="${IMAGE_VERSION}"
 RUN apk add --no-cache \
-    libcrypto3=3.5.9-r0 libssl3=3.5.9-r0 \
+    libcrypto3=3.5.9-r1 libssl3=3.5.9-r1 \
         musl=1.2.5-r24 \
         musl-utils=1.2.5-r24 \
-        zlib=1.3.2-r1 \
+        zlib=1.4-r0 \
         bash=5.3.3-r1 \
         ca-certificates=20261020-r0 \
-        curl=8.22.0-r0 \
+        curl=8.23.0-r0 \
         jq=1.8.2-r0 \
         nfs-utils=2.6.4-r6 \
         rpcbind=1.2.8-r0 \
         util-linux=2.41.6-r1
+# Same Alpine branch: update only already-installed vulnerable dependencies.
+RUN set -eu; \
+    set --; \
+    for requirement in krb5-libs=1.22.3-r0 libexpat=2.11.0-r0 python3=3.12.16-r0 python3-pyc=3.12.16-r0 python3-pycache-pyc0=3.12.16-r0 pyc=3.12.16-r0; do \
+        package=${requirement%%=*}; \
+        if apk info --installed "$package" >/dev/null 2>&1; then set -- "$@" "$requirement"; fi; \
+    done; \
+    if [ "$#" -gt 0 ]; then apk upgrade --no-cache "$@"; fi
+
 COPY --from=runtime-build /out/pasturestack-storage-runtime /usr/bin/
 COPY runtime/nfs/image/nfs/pasturestack-nfs runtime/nfs/image/common/* /usr/bin/
 RUN chmod 0755 \
